@@ -21,10 +21,31 @@ npm start
 - Admin : http://localhost:3000/admin
 - Commerçant : http://localhost:3000/commercant
 
-## Mise en ligne
+## Mise en ligne (Railway, ~5 $/mois)
 
-Il faut un hébergeur avec **HTTPS** et un **disque persistant** (la base SQLite et les logos sont dans `DATA_DIR`). Exemples : Railway, Render (avec disque), Fly.io, un petit VPS.
-Pense à définir `BASE_URL` avec ton vrai domaine en `https://`.
+Le projet est prêt pour **Railway** (Dockerfile + `railway.json` fournis).
+
+1. Crée un compte sur https://railway.com (connexion avec GitHub) et prends le plan **Hobby**.
+2. **New Project → Deploy from GitHub repo** → choisis `oasis-adventure`.
+3. Dans le service → onglet **Variables**, ajoute :
+   - `ADMIN_PASSWORD` : ton mot de passe admin (8 caractères minimum, sinon le site refuse de démarrer)
+   - `SESSION_SECRET` : une longue suite de caractères au hasard (au moins 32)
+4. Clic droit sur le service → **Attach volume**, avec le point de montage `/data`. ⚠️ Sans volume, tous les commerces et toutes les cartes sont **effacés à chaque redéploiement**.
+5. Onglet **Settings → Networking → Generate Domain** : ça te donne une adresse `https://xxx.up.railway.app`.
+6. Ouvre `https://xxx.up.railway.app/admin` et connecte-toi.
+
+`BASE_URL` est détectée automatiquement sur Railway. Si tu branches ton propre nom de domaine (Settings → Networking → Custom Domain), ajoute `BASE_URL=https://ton-domaine.fr` dans les variables.
+
+**Certificats chez l'hébergeur** : ne mets jamais les certificats dans le repo GitHub. Ajoute-les comme variables, encodées en base64 :
+
+```bash
+base64 -i certs/signerCert.pem   # → variable APPLE_SIGNER_CERT_BASE64
+base64 -i certs/signerKey.pem    # → variable APPLE_SIGNER_KEY_BASE64
+base64 -i certs/wwdr.pem         # → variable APPLE_WWDR_CERT_BASE64
+base64 -i certs/google-service-account.json   # → GOOGLE_SERVICE_ACCOUNT_FILE_BASE64
+```
+
+Ça marche aussi sur Render (avec un disque payant monté sur `/data`), Fly.io ou un VPS avec Docker.
 
 ## Brancher Apple Wallet
 

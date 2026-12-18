@@ -9,6 +9,7 @@ const app = express();
 app.set('trust proxy', 1);
 app.disable('x-powered-by');
 
+app.get('/healthz', (req, res) => res.send('ok'));
 app.use('/static', express.static(path.join(config.root, 'public'), { maxAge: '1h' }));
 app.get('/vendor/html5-qrcode.min.js', (req, res) =>
   res.sendFile(path.join(config.root, 'node_modules/html5-qrcode/html5-qrcode.min.js')));
